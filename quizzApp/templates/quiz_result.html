@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz Results{% endblock %}
+
+{% block content %}
+    <div class="max-w-4xl mx-auto space-y-8">
+        <div class="bg-indigo-600 text-white p-8 rounded-xl shadow-2xl text-center">
+            <h1 class="text-4xl font-extrabold mb-2">Quiz Completed!</h1>
+            <p class="text-xl">Submission by: <span class="font-semibold">{{ submission.user_name }}</span></p>
+            
+            <div class="mt-6">
+                <p class="text-6xl font-bold">
+                    {{ submission.score }} / {{ total_questions }}
+                </p>
+                <p class="text-2xl mt-1">Your Final Score</p>
+            </div>
+            <p class="mt-4 text-sm">Submitted on {{ submission.submitted_at|date:"F d, Y H:i" }}</p>
+        </div>
+
+        <div class="bg-white shadow-xl rounded-xl p-6">
+            <h2 class="text-2xl font-bold text-gray-900 mb-4 border-b pb-2">Answer Breakdown</h2>
+            
+            <div class="space-y-6">
+                {% for user_answer in user_answers %}
+                    {% with question=user_answer.question %}
+                    <div class="p-4 rounded-lg 
+                                {% if user_answer.is_correct %}
+                                    bg-green-50 border border-green-300
+                                {% else %}
+                                    bg-red-50 border border-red-300
+                                {% endif %}">
+                        
+                        <p class="text-lg font-semibold text-gray-800 mb-2">{{ forloop.counter }}. {{ question.text }}</p>
+                        
+                        <p class="text-base">
+                            <span class="font-medium">Your Answer:</span> 
+                            {% if user_answer.answer %}
+                                "{{ user_answer.answer.text }}"
+                            {% else %}
+                                <span class="text-gray-500">(No Answer Selected)</span>
+                            {% endif %}
+                        </p>
+                        
+                        {% if user_answer.is_correct %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-green-100 text-green-800 mt-2">
+                                ✅ Correct
+                            </span>
+                        {% else %}
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-sm font-medium bg-red-100 text-red-800 mt-2">
+                                ❌ Incorrect
+                            </span>
+                            <p class="text-sm text-red-700 mt-2">
+                                <span class="font-medium">Correct Answer:</span> 
+                                {% for correct_ans in question.answers.all %}
+                                    {% if correct_ans.is_correct %}
+                                        "{{ correct_ans.text }}"
+                                    {% endif %}
+                                {% endfor %}
+                            </p>
+                        {% endif %}
+                    </div>
+                    {% endwith %}
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="text-center pt-4">
+            <a href="{% url 'quiz_list' %}" class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-md shadow-sm text-white bg-gray-500 hover:bg-gray-600 transition duration-150">
+                &larr; Return to Quiz List
+            </a>
+        </div>
+    </div>
+{% endblock %}

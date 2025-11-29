@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+
+{% block title %}Available Quizzes{% endblock %}
+
+{% block content %}
+    <div class="space-y-6">
+        <h1 class="text-4xl font-extrabold text-gray-900 border-b pb-2">🧠 Quizzes Available</h1>
+        <p class="text-lg text-gray-600">Select a quiz to start your challenge.</p>
+
+        {% if quizzes %}
+            <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {% for quiz in quizzes %}
+                    <div class="bg-white shadow-xl overflow-hidden rounded-lg hover:ring-4 hover:ring-indigo-200 transition duration-300">
+                        <div class="p-5">
+                            <h2 class="text-2xl font-bold text-gray-900 mb-2">{{ quiz.title }}</h2>
+                            <p class="text-sm text-gray-500 mb-4">{{ quiz.description|truncatewords:20 }}</p>
+                            
+                            <div class="flex justify-between items-center text-sm text-gray-400">
+                                <span>Questions: {{ quiz.questions.count }}</span>
+                                <span>Created: {{ quiz.created_at|date:"M d, Y" }}</span>
+                            </div>
+                        </div>
+                        <div class="bg-gray-50 px-5 py-4">
+                            <a href="{% url 'quiz_attempt' quiz.id %}" class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150">
+                                Start Quiz &rarr;
+                            </a>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 rounded-md">
+                <p class="text-yellow-700">No quizzes are currently available. Check back soon!</p>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

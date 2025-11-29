@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block title %}Quiz History{% endblock %}
+
+{% block content %}
+    <div class="space-y-6 max-w-4xl mx-auto">
+        <h1 class="text-4xl font-extrabold text-gray-900 border-b pb-2">
+            📊 Quiz History for {{ user.username }}
+        </h1>
+        <p class="text-lg text-gray-600">Review your past performance across all quizzes.</p>
+
+        {% if history %}
+            <div class="bg-white shadow-xl rounded-lg overflow-hidden">
+                <ul role="list" class="divide-y divide-gray-200">
+                    {% for submission in history %}
+                        <li class="px-6 py-4 hover:bg-gray-50 transition duration-150">
+                            <div class="flex items-center justify-between">
+                                <div class="min-w-0 flex-1 pr-4">
+                                    <p class="text-xl font-semibold text-indigo-700 truncate">
+                                        {{ submission.quiz.title }}
+                                    </p>
+                                    <p class="mt-1 flex items-center text-sm text-gray-500">
+                                        Submitted on {{ submission.submitted_at|date:"F d, Y" }} at {{ submission.submitted_at|time:"P" }}
+                                    </p>
+                                </div>
+                                <div class="flex-shrink-0">
+                                    <div class="text-right">
+                                        {% with total_questions=submission.quiz.questions.count %}
+                                            <span class="text-2xl font-bold 
+                                                {% if submission.score >= total_questions|divisibleby:2 %}
+                                                    text-green-600
+                                                {% else %}
+                                                    text-red-600
+                                                {% endif %}">
+                                                {{ submission.score }} / {{ total_questions }}
+                                            </span>
+                                            <p class="text-sm text-gray-500">Score</p>
+                                        {% endwith %}
+                                    </div>
+                                    <a href="{% url 'quiz_result' submission.id %}" 
+                                       class="mt-2 inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-gray-500 hover:bg-gray-600">
+                                        View Details
+                                    </a>
+                                </div>
+                            </div>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% else %}
+            <div class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-md">
+                <p class="text-blue-700">You have not submitted any quizzes yet. <a href="{% url 'quiz_list' %}" class="font-medium text-blue-800 hover:underline">Start one now!</a></p>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}
